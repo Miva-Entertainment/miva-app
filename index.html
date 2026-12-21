@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="25">
+<meta name="mva-v" content="26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -171,7 +171,7 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
   function ccShow(on) { var w = document.getElementById("mva-ccw"); if (!w) return; w.style.display = on ? "" : "none"; document.documentElement.style.overflow = on ? "hidden" : "";
     var b = document.getElementById("mva-back"); if (on) { if (b) b.remove(); return; } if (b) return;
     b = document.createElement("button"); b.id = "mva-back"; b.type = "button"; b.textContent = "← Control Center"; b.onclick = function () { ccShow(true); }; document.body.appendChild(b); }
-  window.addEventListener("message", function (e) { if (e.data && e.data.mva === "profile") { ccShow(false); var t = document.querySelector('#mvp [data-t="pr"]'); if (t) t.click(); window.scrollTo(0, 0); } });
+  window.addEventListener("message", function (e) { if (e.data && e.data.mva === "logout") { /* Ευθύμης 21/12: αποσύνδεση από το προφίλ του Control Center */ var out = document.getElementById("out"); if (out) out.click(); else { try { localStorage.removeItem("miva-portal"); } catch (x) {} location.reload(); } return; } if (e.data && e.data.mva === "profile") { ccShow(false); var t = document.querySelector('#mvp [data-t="pr"]'); if (t) t.click(); window.scrollTo(0, 0); } });
   /* πρώτη φορά σε αυτή τη συσκευή: δεν ξέρουμε ακόμα αν είναι ο διαχειριστής, οπότε δείχνουμε το λογότυπο μέχρι να απαντήσει η Πύλη */
   if (g("mva-owner") === null && g("miva-portal")) { cover(); setTimeout(function () { if (!document.getElementById("mva-ccw")) hideCover(); }, 30000); }
   else if (g("mva-owner") === "1" && g("miva-portal")) {

@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="22">
+<meta name="mva-v" content="23">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,7 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
 body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 #mvp-boot{min-height:100dvh;display:grid;place-items:center;font-weight:700;letter-spacing:.14em;font-size:13px}
 #mvp-boot i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px}
-#mva-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(30,28,26,.94);border:1px solid rgba(247,241,232,.14);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:14px;line-height:1.35;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#mva-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10002;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:rgba(30,28,26,.94);border:1px solid rgba(247,241,232,.14);box-shadow:0 12px 32px rgba(0,0,0,.4);font-size:14px;line-height:1.35;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #mva-bar span{flex:1}
 #mva-bar button{appearance:none;border:0;border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
 #mva-bar .on{background:#ff8900;color:#171717}
@@ -99,8 +99,25 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
       .then(function (sub) { return fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "pushSubscribe", args: [tok, sub.toJSON()] }) }).then(function (r) { return r.json(); }); })
       .then(function (r) { if (!r || !r.ok) throw new Error("save"); s("mva-sync", String(Date.now())); });
   }
+  /* η σύνδεση και για τον service worker, ώστε τα κουμπιά της ειδοποίησης να απαντούν χωρίς να ανοίξει η εφαρμογή */
+  var kept = "";
+  function keepTok(tok) { if (tok === kept || !("caches" in window)) return; kept = tok; caches.open("mva-auth").then(function (c) { return c.put("tok", new Response(tok)); }).catch(function () { kept = ""; }); }
+  /* άνοιγμα από ειδοποίηση με κουμπιά (στο iPhone δεν φαίνονται πάνω στην ειδοποίηση): ίδια κουμπιά εδώ */
+  var goQ = null; try { var gq = new URLSearchParams(location.search).get("go"); if (gq) { goQ = JSON.parse(gq); history.replaceState(null, "", location.pathname); } } catch (e) {}
+  function goBar(tok) {
+    var x = goQ; goQ = null; var o = document.getElementById("mva-bar"); if (o) o.remove();
+    var d = document.createElement("div"); d.id = "mva-bar"; d.setAttribute("role", "dialog"); var t = document.createElement("span"); t.textContent = x.title || "Η απάντησή σας"; d.appendChild(t);
+    (x.actions || []).forEach(function (a, i) { var b = document.createElement("button"); b.className = i ? "x" : "on"; if (i) b.style.cssText = "font-size:14px;font-weight:700;color:#f7f1e8"; b.textContent = a.title;
+      b.onclick = function () { [].forEach.call(d.querySelectorAll("button"), function (y) { y.disabled = true; });
+        fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: x.go.fn, args: [tok, x.go.type, x.go.ev, { ans: a.action }] }) }).then(function (r) { return r.json(); })
+          .then(function (r) { if (!r || r.ok === false) throw 0; t.textContent = "Καταγράφηκε: " + a.title; setTimeout(function () { d.remove(); }, 2500); })
+          .catch(function () { t.textContent = "Δεν καταγράφηκε. Δοκιμάστε ξανά."; [].forEach.call(d.querySelectorAll("button"), function (y) { y.disabled = false; }); }); };
+      d.appendChild(b); });
+    document.body.appendChild(d);
+  }
   function check() {
-    var tok = g("miva-portal"); if (!tok || !document.getElementById("mvp")) return;
+    var tok = g("miva-portal"); if (!tok || !document.getElementById("mvp")) return; keepTok(tok);
+    if (goQ && goQ.go) { goBar(tok); return; }
     var later = +(g("mva-later") || 0) > Date.now() - 3 * 864e5;
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       if (ios && !standalone && !later) bar("Για ειδοποιήσεις: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», και ανοίξτε τη Miva από εκεί.");

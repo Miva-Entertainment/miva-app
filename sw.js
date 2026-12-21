@@ -1,5 +1,6 @@
 /* Miva Πύλη · service worker: ανοίγει χωρίς δίκτυο (το κέλυφος) και δείχνει ειδοποιήσεις. */
-const SHELL = "miva-shell-v22";
+const SHELL = "miva-shell-v23";
+const API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/miva-192.png", "icons/miva-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== SHELL).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
@@ -10,9 +11,19 @@ self.addEventListener("fetch", (e) => {
 });
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "", { body: d.body || "", icon: "icons/miva-192.png", badge: "icons/miva-192.png", tag: d.tag || undefined, data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "", { body: d.body || "", icon: "icons/miva-192.png", badge: "icons/miva-192.png", tag: d.tag || undefined, actions: d.go ? (d.actions || []) : [], data: { url: d.url || "./", go: d.go || null, actions: d.actions || [], title: d.title || "" } }));
 });
+/* Ευθύμης 21/12: κουμπιά μέσα στην ειδοποίηση (π.χ. «Έρχομαι» / «Δεν μπορώ»). Στον υπολογιστή και στο Android η απάντηση γράφεται κατευθείαν·
+   στο iPhone (που δεν δείχνει κουμπιά) το πάτημα ανοίγει την εφαρμογή με τα ίδια κουμπιά. */
+function answer(go, a) {
+  return caches.open("mva-auth").then((c) => c.match("tok")).then((r) => r ? r.text() : "").then((tok) => {
+    if (!tok) throw new Error("no token");
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: go.fn, args: [tok, go.type, go.ev, { ans: a }] }) }).then((r) => r.json());
+  }).then((r) => { if (!r || r.ok === false) throw new Error("save"); return self.registration.showNotification("Καταγράφηκε", { body: a === "no" ? "Είπατε ότι δεν μπορείτε." : "Είπατε ότι έρχεστε.", icon: "icons/miva-192.png" }); });
+}
 self.addEventListener("notificationclick", (e) => {
-  e.notification.close(); const url = new URL((e.notification.data || {}).url || "./", self.registration.scope).href;
+  e.notification.close(); const D = e.notification.data || {};
+  if (D.go && e.action) { e.waitUntil(answer(D.go, e.action).catch(() => self.clients.openWindow(new URL("./?go=" + encodeURIComponent(JSON.stringify({ go: D.go, actions: D.actions, title: D.title })), self.registration.scope).href))); return; }
+  const url = new URL(D.go ? "./?go=" + encodeURIComponent(JSON.stringify({ go: D.go, actions: D.actions, title: D.title })) : (D.url || "./"), self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((L) => { for (const c of L) if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); } return self.clients.openWindow(url); }));
 });

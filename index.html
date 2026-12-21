@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="14">
+<meta name="mva-v" content="15">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
 #mva-cc{position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9998;appearance:none;border:1px solid rgba(255,137,0,.5);border-radius:999px;min-height:40px;padding:0 16px;background:rgba(23,23,23,.92);color:#ff8900;font:inherit;font-weight:700;font-size:13px;letter-spacing:.06em;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #mva-ccw{position:fixed;inset:0;z-index:10000;background:#171717;display:flex;flex-direction:column}
 #mva-ccw iframe{flex:1;width:100%;border:0;background:#fff}
-#mva-ccb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#171717;color:#f7f1e8;font-size:13px;font-weight:700;letter-spacing:.06em}
+#mva-ccw{padding-top:env(safe-area-inset-top)}#mva-ccb{display:none;background:#171717;color:#f7f1e8;font-size:13px;font-weight:700;letter-spacing:.06em}
 #mva-ccb button{appearance:none;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:rgba(247,241,232,.1);color:#f7f1e8;font:inherit;cursor:pointer}
 </style>
 </head>
@@ -118,8 +118,6 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
 (function () {
   var API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
   var html = null, asked = "";
-  /* προσωρινά κλειστό μέχρι να ελεγχθεί πλήρως σε κινητό (Ευθύμης 21/12 «χαμός») */
-  if (true) { try { localStorage.removeItem("mva-owner"); } catch (e) {} return; }
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function sig(s) { var h = 0; for (var i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
   function open() {
@@ -131,20 +129,22 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
     if (old && old !== s && window.mvaNote) window.mvaNote("Το Control Center ενημερώθηκε στη νέα έκδοση.");
   }
   function check() {
-    var tok = g("miva-portal"); if (!tok || tok === asked || !document.getElementById("mvp")) return; asked = tok;
+    var tok = g("miva-portal"); if (!tok || tok === asked || !document.getElementById("mvp")) return; asked = tok; if (g("mva-owner") !== "0" && !html) cover(); /* μετά τη σύνδεση: λογότυπο, όχι η Πύλη, μέχρι να έρθει το Control Center */
     fetch(API + "?asset=cc&t=" + encodeURIComponent(tok), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
-      if (t.indexOf("<") < 0 || t.length < 1000) { try { localStorage.removeItem("mva-owner"); } catch (e) {} hideCover(); return; }
+      if (t.indexOf("<") < 0 || t.length < 1000) { try { localStorage.setItem("mva-owner", "0"); } catch (e) {} var o = document.getElementById("mva-ccw"); if (o) { o.remove(); document.documentElement.style.overflow = ""; } hideCover(); return; }
       var fresh = html !== t; html = t; try { localStorage.setItem("mva-owner", "1"); caches.open("mva-cc").then(function (c) { c.put("cc", new Response(t)); }); } catch (e) {}
       if (fresh && document.getElementById("mva-ccw")) { var fr = document.querySelector("#mva-ccw iframe"); if (fr && !fr.dataset.fresh) { /* η νέα έκδοση φορτώνει την επόμενη φορά, για να μη χαθεί κάτι που γράφετε */ } return; }
       /* Ευθύμης 21/12 «ο Ευθύμης έχει το διαχειριστικό, τέλος»: για τον διαχειριστή η εφαρμογή ανοίγει κατευθείαν στο Control Center */ if (!document.getElementById("mva-ccw")) open();
-    }).catch(function () { asked = ""; });
+    }).catch(function () { asked = ""; hideCover(); });
   }
   /* Ευθύμης 21/12 «πρώτα με ανοίγει στο portal»: για τον διαχειριστή ανοίγει αμέσως το Control Center από τη μνήμη της συσκευής, και η νέα έκδοση έρχεται στο παρασκήνιο */
+  function cover() { if (document.getElementById("mva-cover")) return; var cv = document.createElement("div"); cv.id = "mva-cover"; cv.style.cssText = "position:fixed;inset:0;z-index:9999;background:#171717;display:grid;place-items:center;color:#f7f1e8;font-weight:700;letter-spacing:.14em;font-size:13px";
+    cv.innerHTML = '<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px"></i>MIVA ENTERTAINMENT</span>'; (document.body || document.documentElement).appendChild(cv); }
   function hideCover() { var c = document.getElementById("mva-cover"); if (c) c.remove(); }
-  if (g("mva-owner") === "1" && g("miva-portal")) {
-    var cv = document.createElement("div"); cv.id = "mva-cover"; cv.style.cssText = "position:fixed;inset:0;z-index:9999;background:#171717;display:grid;place-items:center;color:#f7f1e8;font-weight:700;letter-spacing:.14em;font-size:13px";
-    cv.innerHTML = '<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px"></i>MIVA ENTERTAINMENT</span>';
-    (document.body || document.documentElement).appendChild(cv);
+  /* πρώτη φορά σε αυτή τη συσκευή: δεν ξέρουμε ακόμα αν είναι ο διαχειριστής, οπότε δείχνουμε το λογότυπο μέχρι να απαντήσει η Πύλη */
+  if (g("mva-owner") === null && g("miva-portal")) { cover(); setTimeout(hideCover, 15000); }
+  else if (g("mva-owner") === "1" && g("miva-portal")) {
+    cover();
     try { caches.open("mva-cc").then(function (c) { return c.match("cc"); }).then(function (r) { return r ? r.text() : null; }).then(function (t) { if (t && !html) { html = t; open(); } hideCover(); }).catch(hideCover); } catch (e) { hideCover(); }
     setTimeout(hideCover, 8000);
   }

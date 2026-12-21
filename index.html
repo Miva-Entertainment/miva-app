@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="9">
+<meta name="mva-v" content="10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -121,18 +121,29 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
     if (!html) return; var w = document.createElement("div"); w.id = "mva-ccw";
     var b = document.createElement("div"); b.id = "mva-ccb"; var t = document.createElement("span"); t.textContent = "MIVA · CONTROL CENTER"; b.appendChild(t);
     var f = document.createElement("iframe"); f.setAttribute("title", "Control Center"); /* blob αντί για srcdoc: αλλιώς οι σύνδεσμοι «#…» του CC πήγαιναν στη σελίδα της Πύλης (Ευθύμης 21/12 «σε πετάει αλλού») */ f.src = URL.createObjectURL(new Blob([html], { type: "text/html" })); w.appendChild(b); w.appendChild(f);
-    document.body.appendChild(w); document.documentElement.style.overflow = "hidden";
+    document.body.appendChild(w); document.documentElement.style.overflow = "hidden"; hideCover();
     var s = sig(html), old = g("mva-cc-sig"); try { localStorage.setItem("mva-cc-sig", s); } catch (e) {}
     if (old && old !== s && window.mvaNote) window.mvaNote("Το Control Center ενημερώθηκε στη νέα έκδοση.");
   }
   function check() {
     var tok = g("miva-portal"); if (!tok || tok === asked || !document.getElementById("mvp")) return; asked = tok;
     fetch(API + "?asset=cc&t=" + encodeURIComponent(tok), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
-      if (t.indexOf("<") < 0 || t.length < 1000) return; html = t;
+      if (t.indexOf("<") < 0 || t.length < 1000) { try { localStorage.removeItem("mva-owner"); } catch (e) {} hideCover(); return; }
+      var fresh = html !== t; html = t; try { localStorage.setItem("mva-owner", "1"); caches.open("mva-cc").then(function (c) { c.put("cc", new Response(t)); }); } catch (e) {}
+      if (fresh && document.getElementById("mva-ccw")) { var fr = document.querySelector("#mva-ccw iframe"); if (fr && !fr.dataset.fresh) { /* η νέα έκδοση φορτώνει την επόμενη φορά, για να μη χαθεί κάτι που γράφετε */ } return; }
       /* Ευθύμης 21/12 «ο Ευθύμης έχει το διαχειριστικό, τέλος»: για τον διαχειριστή η εφαρμογή ανοίγει κατευθείαν στο Control Center */ if (!document.getElementById("mva-ccw")) open();
     }).catch(function () { asked = ""; });
   }
-  setInterval(check, 5000); setTimeout(check, 3000);
+  /* Ευθύμης 21/12 «πρώτα με ανοίγει στο portal»: για τον διαχειριστή ανοίγει αμέσως το Control Center από τη μνήμη της συσκευής, και η νέα έκδοση έρχεται στο παρασκήνιο */
+  function hideCover() { var c = document.getElementById("mva-cover"); if (c) c.remove(); }
+  if (g("mva-owner") === "1" && g("miva-portal")) {
+    var cv = document.createElement("div"); cv.id = "mva-cover"; cv.style.cssText = "position:fixed;inset:0;z-index:9999;background:#171717;display:grid;place-items:center;color:#f7f1e8;font-weight:700;letter-spacing:.14em;font-size:13px";
+    cv.innerHTML = '<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px"></i>MIVA ENTERTAINMENT</span>';
+    (document.body || document.documentElement).appendChild(cv);
+    try { caches.open("mva-cc").then(function (c) { return c.match("cc"); }).then(function (r) { return r ? r.text() : null; }).then(function (t) { if (t && !html) { html = t; open(); } hideCover(); }).catch(hideCover); } catch (e) { hideCover(); }
+    setTimeout(hideCover, 8000);
+  }
+  setInterval(check, 5000); setTimeout(check, 300);
 })();
 </script>
 </body>

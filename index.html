@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miva Πύλη</title>
+<meta name="description" content="Miva Entertainment · Πύλη">
+<meta name="theme-color" content="#171717">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Miva">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/miva-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+html,body{margin:0;background:#171717;color:#f7f1e8;font-family:"zona-pro-by08gp","Zona Pro",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#mvp-boot{min-height:100dvh;display:grid;place-items:center;font-weight:700;letter-spacing:.14em;font-size:13px}
+#mvp-boot i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px}
+</style>
+</head>
+<body>
+<div id="mvp-root"><p id="mvp-boot"><span><i></i>MIVA ENTERTAINMENT</span></p></div>
+<script>
+/* Miva Πύλη ως app. Όλη η Πύλη φορτώνει από το Apps Script «Miva Πύλη» (ίδιος κώδικας με τη σελίδα /app του site).
+   Εδώ μένει μόνο το «κέλυφος»: εικονίδιο, εγκατάσταση, ειδοποιήσεις. Ανοίγει αμέσως από τη μνήμη και φέρνει τη νέα έκδοση στο παρασκήνιο. */
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
+  var K = "mvp-app-js", F = "mvp-font", c = null, f = null;
+  function run(t) { var s = document.createElement("script"); s.textContent = t; document.head.appendChild(s); }
+  function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
+  try { c = localStorage.getItem(K); f = localStorage.getItem(F); } catch (e) {}
+  if (f) css(f);
+  if (c) run(c);
+  fetch(API + "?asset=app", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
+    if (t.slice(0, 9) !== "(function" || t === c) return;
+    try { localStorage.setItem(K, t); } catch (e) {}
+    if (!c) run(t); else if (!window.__mvpUsed) location.reload();
+  });
+  if (!f) fetch(API + "?asset=font", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
+    if (t.indexOf("@font-face") !== 0) return; css(t); try { localStorage.setItem(F, t); } catch (e) {}
+  }).catch(function () {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+})();
+</script>
+</body>
+</html>

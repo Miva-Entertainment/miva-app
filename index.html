@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="29">
+<meta name="mva-v" content="30">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,7 +71,7 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
   if (!f) fetch(API + "?asset=font", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
     if (t.indexOf("@font-face") !== 0) return; css(t); try { localStorage.setItem(F, t); } catch (e) {}
   }).catch(function () {});
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {}); /* Ευθύμης 21/12: ελέγχει αμέσως για νέα έκδοση του service worker (φούσκα, ειδοποιήσεις) */
   /* το ίδιο το κέλυφος ενημερώνεται μόνο του: αν στο GitHub υπάρχει νεότερη έκδοση, ξαναφορτώνει και το λέει (Ευθύμης 21/12) */
   var V = (document.querySelector('meta[name="mva-v"]') || {}).content;
   fetch("index.html?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (h) {

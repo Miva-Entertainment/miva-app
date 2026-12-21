@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="28">
+<meta name="mva-v" content="29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -136,6 +136,9 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
       return Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("denied"); subscribe(tok).catch(function (e) { subErr(tok, e); }); });
     });
   }
+  /* Ευθύμης 21/12: η φούσκα στο εικονίδιο σβήνει μόλις ανοίξετε την εφαρμογή (όπως στο Slack) */
+  function badgeClear() { if (document.hidden) return; try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); caches.open("mva-badge").then(function (c) { return c.put("n", new Response("0")); }).catch(function () {}); } catch (e) {} }
+  badgeClear(); document.addEventListener("visibilitychange", badgeClear);
   setInterval(check, 4000); setTimeout(check, 2500);
 })();
 </script>

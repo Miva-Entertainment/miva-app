@@ -1,5 +1,5 @@
 /* Miva Πύλη · service worker: ανοίγει χωρίς δίκτυο (το κέλυφος) και δείχνει ειδοποιήσεις. */
-const SHELL = "miva-shell-v28";
+const SHELL = "miva-shell-v29";
 const API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/miva-192.png", "icons/miva-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -11,6 +11,7 @@ self.addEventListener("fetch", (e) => {
 });
 self.addEventListener("push", (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : "" }; }
+  e.waitUntil(badgeUp()); /* Ευθύμης 21/12: κόκκινη φούσκα στο εικονίδιο με όσες ειδοποιήσεις δεν έχετε δει (όπως στο Slack) */
   e.waitUntil(self.registration.showNotification(d.title || "", { body: d.body || "", icon: "icons/miva-192.png", badge: "icons/miva-192.png", tag: d.tag || undefined, actions: d.go ? (d.actions || []) : [], data: { url: d.url || "./", go: d.go || null, actions: d.actions || [], title: d.title || "" } }));
 });
 /* Ευθύμης 21/12: κουμπιά μέσα στην ειδοποίηση (π.χ. «Έρχομαι» / «Δεν μπορώ»). Στον υπολογιστή και στο Android η απάντηση γράφεται κατευθείαν·
@@ -27,3 +28,9 @@ self.addEventListener("notificationclick", (e) => {
   const url = new URL(D.go ? "./?go=" + encodeURIComponent(JSON.stringify({ go: D.go, actions: D.actions, title: D.title })) : (D.url || "./"), self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((L) => { for (const c of L) if ("focus" in c) { c.navigate(url).catch(() => {}); return c.focus(); } return self.clients.openWindow(url); }));
 });
+
+/* μετρητής για τη φούσκα: +1 σε κάθε ειδοποίηση, μηδενίζει η εφαρμογή όταν ανοίξει */
+function badgeUp() {
+  if (!self.navigator || !self.navigator.setAppBadge) return Promise.resolve();
+  return caches.open("mva-badge").then((c) => c.match("n").then((r) => (r ? r.text() : "0")).then((t) => { const n = (parseInt(t, 10) || 0) + 1; return c.put("n", new Response(String(n))).then(() => self.navigator.setAppBadge(n)); })).catch(() => {});
+}

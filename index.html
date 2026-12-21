@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="15">
+<meta name="mva-v" content="16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -124,7 +124,10 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
     if (!html) return; var w = document.createElement("div"); w.id = "mva-ccw";
     var b = document.createElement("div"); b.id = "mva-ccb"; var t = document.createElement("span"); t.textContent = "MIVA · CONTROL CENTER"; b.appendChild(t);
     var f = document.createElement("iframe"); f.setAttribute("title", "Control Center"); /* blob αντί για srcdoc: αλλιώς οι σύνδεσμοι «#…» του CC πήγαιναν στη σελίδα της Πύλης (Ευθύμης 21/12 «σε πετάει αλλού») */ f.src = URL.createObjectURL(new Blob([html], { type: "text/html" })); w.appendChild(b); w.appendChild(f);
-    document.body.appendChild(w); document.documentElement.style.overflow = "hidden"; hideCover();
+    document.body.appendChild(w); document.documentElement.style.overflow = "hidden"; cover();
+    /* Ευθύμης 21/12 «πρώτα αυτό είδα»: το λογότυπο μένει μέχρι να φορτώσουν τα δεδομένα και να φανεί η Επισκόπηση, όχι η άδεια σελίδα των εκδηλώσεων */
+    var t0 = Date.now(), iv = setInterval(function () { var ok = false; try { var d = f.contentDocument, c = d && d.getElementById("cc"); ok = !!(c && !c.hidden && c.childElementCount); } catch (e) { ok = true; }
+      if (ok || Date.now() - t0 > 25000) { clearInterval(iv); hideCover(); } }, 150);
     var s = sig(html), old = g("mva-cc-sig"); try { localStorage.setItem("mva-cc-sig", s); } catch (e) {}
     if (old && old !== s && window.mvaNote) window.mvaNote("Το Control Center ενημερώθηκε στη νέα έκδοση.");
   }
@@ -138,7 +141,7 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
     }).catch(function () { asked = ""; hideCover(); });
   }
   /* Ευθύμης 21/12 «πρώτα με ανοίγει στο portal»: για τον διαχειριστή ανοίγει αμέσως το Control Center από τη μνήμη της συσκευής, και η νέα έκδοση έρχεται στο παρασκήνιο */
-  function cover() { if (document.getElementById("mva-cover")) return; var cv = document.createElement("div"); cv.id = "mva-cover"; cv.style.cssText = "position:fixed;inset:0;z-index:9999;background:#171717;display:grid;place-items:center;color:#f7f1e8;font-weight:700;letter-spacing:.14em;font-size:13px";
+  function cover() { if (document.getElementById("mva-cover")) return; var cv = document.createElement("div"); cv.id = "mva-cover"; cv.style.cssText = "position:fixed;inset:0;z-index:10001;background:#171717;display:grid;place-items:center;color:#f7f1e8;font-weight:700;letter-spacing:.14em;font-size:13px";
     cv.innerHTML = '<span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px"></i>MIVA ENTERTAINMENT</span>'; (document.body || document.documentElement).appendChild(cv); }
   function hideCover() { var c = document.getElementById("mva-cover"); if (c) c.remove(); }
   /* πρώτη φορά σε αυτή τη συσκευή: δεν ξέρουμε ακόμα αν είναι ο διαχειριστής, οπότε δείχνουμε το λογότυπο μέχρι να απαντήσει η Πύλη */

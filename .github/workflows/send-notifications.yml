@@ -27,3 +27,8 @@ jobs:
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           PORTAL_KEY: ${{ secrets.PORTAL_KEY }}
+      # Ευθύμης 21/12: αν η αποστολή σπάσει, μήνυμα στο Slack μέσω της Πύλης
+      - if: failure()
+        run: curl -s -o /dev/null -m 30 -L "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec?run=pushfail&k=${PORTAL_KEY}&m=η%20αποστολή%20στο%20GitHub%20απέτυχε" || true
+        env:
+          PORTAL_KEY: ${{ secrets.PORTAL_KEY }}

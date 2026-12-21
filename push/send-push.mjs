@@ -18,3 +18,5 @@ for (const j of jobs) {
   }
 }
 console.log(`ειδοποιήσεις: ${ok} στάλθηκαν · ${gone} συσκευές χάθηκαν · ${bad} σφάλματα · ${jobs.length} σύνολο`);
+// Ευθύμης 21/12: αν κάτι δεν στάλθηκε, μήνυμα στο Slack (η Πύλη το στέλνει το πολύ μία φορά την ώρα)
+if (bad) await fetch(`${API}?run=pushfail&k=${encodeURIComponent(PORTAL_KEY)}&m=${encodeURIComponent(`${bad} από ${jobs.length} δεν στάλθηκαν`)}`).catch(() => {});

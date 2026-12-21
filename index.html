@@ -41,8 +41,20 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
   fetch(API + "?asset=app", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
     if (t.slice(0, 9) !== "(function" || t === c) return;
     try { localStorage.setItem(K, t); } catch (e) {}
-    if (!c) run(t); else if (!window.__mvpUsed) location.reload();
+    if (!c) { run(t); return; }
+    /* Ευθύμης 21/12 «να το λέει»: νέα έκδοση · αν δεν έχει αρχίσει να δουλεύει, ξαναφορτώνει και το λέει· αλλιώς ρωτάει */
+    if (!window.__mvpUsed) { try { localStorage.setItem("mva-upd", "1"); } catch (e) {} location.reload(); }
+    else note("Υπάρχει νέα έκδοση της Miva Portal.", "Ενημέρωση", function () { try { localStorage.setItem("mva-upd", "1"); } catch (e) {} location.reload(); });
   });
+  function note(text, btn, fn) {
+    var go = function () { if (!document.body) return setTimeout(go, 300); var o = document.getElementById("mva-bar"); if (o) o.remove();
+      var d = document.createElement("div"); d.id = "mva-bar"; d.setAttribute("role", "status"); var s = document.createElement("span"); s.textContent = text; d.appendChild(s);
+      if (btn) { var b = document.createElement("button"); b.className = "on"; b.textContent = btn; b.onclick = fn; d.appendChild(b); }
+      var x = document.createElement("button"); x.className = "x"; x.setAttribute("aria-label", "Κλείσιμο"); x.textContent = "\u00d7"; x.onclick = function () { d.remove(); }; d.appendChild(x);
+      document.body.appendChild(d); if (!btn) setTimeout(function () { d.remove(); }, 4000); };
+    go();
+  }
+  try { if (localStorage.getItem("mva-upd")) { localStorage.removeItem("mva-upd"); setTimeout(function () { note("Η Miva Portal ενημερώθηκε στη νέα έκδοση."); }, 1500); } } catch (e) {}
   if (!f) fetch(API + "?asset=font", { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
     if (t.indexOf("@font-face") !== 0) return; css(t); try { localStorage.setItem(F, t); } catch (e) {}
   }).catch(function () {});

@@ -1,5 +1,5 @@
 /* Miva Πύλη · service worker: ανοίγει χωρίς δίκτυο (το κέλυφος) και δείχνει ειδοποιήσεις. */
-const SHELL = "miva-shell-v10";
+const SHELL = "miva-shell-v11";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/miva-192.png", "icons/miva-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n !== SHELL).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });

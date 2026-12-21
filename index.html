@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="10">
+<meta name="mva-v" content="11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -115,6 +115,8 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
 (function () {
   var API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
   var html = null, asked = "";
+  /* προσωρινά κλειστό μέχρι να ελεγχθεί πλήρως σε κινητό (Ευθύμης 21/12 «χαμός») */
+  if (true) { try { localStorage.removeItem("mva-owner"); } catch (e) {} return; }
   function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function sig(s) { var h = 0; for (var i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
   function open() {

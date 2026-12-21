@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="26">
+<meta name="mva-v" content="27">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -98,8 +98,14 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
   function subscribe(tok) {
     return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key() }); }); })
       .then(function (sub) { return fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "pushSubscribe", args: [tok, sub.toJSON()] }) }).then(function (r) { return r.json(); }); })
-      .then(function (r) { if (!r || !r.ok) throw new Error("save"); s("mva-sync", String(Date.now())); });
+      .then(function (r) { if (!r || !r.ok) throw new Error((r && r.msg) || "η Πύλη δεν απάντησε"); s("mva-sync", String(Date.now())); var o = document.getElementById("mva-bar"); if (o && o.dataset.err) o.remove(); });
   }
+  /* Ευθύμης 21/12 (Αναστασία): αν η εγγραφή της συσκευής αποτύχει, το λέμε στη μπάρα με τον λόγο, αντί να σωπαίνουμε */
+  var errShown = false;
+  function subErr(tok, e) { if (errShown) return; errShown = true; var o = document.getElementById("mva-bar"); if (o) o.remove();
+    bar("Οι ειδοποιήσεις δεν ενεργοποιήθηκαν: " + ((e && e.message) || "άγνωστο σφάλμα") + ".", "Ξανά", function () { return subscribe(tok); });
+    var d = document.getElementById("mva-bar"); if (d) d.dataset.err = "1";
+    try { fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "pushError", args: [tok, String((e && e.message) || e || "").slice(0, 300), navigator.userAgent.slice(0, 200)] }) }).catch(function () {}); } catch (x) {} }
   /* η σύνδεση και για τον service worker, ώστε τα κουμπιά της ειδοποίησης να απαντούν χωρίς να ανοίξει η εφαρμογή */
   var kept = "";
   function keepTok(tok) { if (tok === kept || !("caches" in window)) return; kept = tok; caches.open("mva-auth").then(function (c) { return c.put("tok", new Response(tok)); }).catch(function () { kept = ""; }); }
@@ -124,10 +130,10 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
       if (ios && !standalone && !later) bar("Για ειδοποιήσεις: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας», και ανοίξτε τη Miva από εκεί.");
       return;
     }
-    if (Notification.permission === "granted") { if (+(g("mva-sync") || 0) < Date.now() - 864e5) subscribe(tok).catch(function () {}); return; }
+    if (Notification.permission === "granted") { if (+(g("mva-sync") || 0) < Date.now() - 864e5) subscribe(tok).catch(function (e) { subErr(tok, e); }); return; }
     /* Ευθύμης 21/12 «10 φορές να πατήσω»: ένα πάτημα αρκεί· μόλις δοθεί η άδεια η μπάρα φεύγει και η εγγραφή της συσκευής ξαναδοκιμάζεται μόνη της στο παρασκήνιο */
     if (Notification.permission === "default" && !later) bar("Θέλετε ειδοποιήσεις από τη Miva σε αυτή τη συσκευή;", "Ενεργοποίηση", function () {
-      return Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("denied"); subscribe(tok).catch(function () {}); });
+      return Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("denied"); subscribe(tok).catch(function (e) { subErr(tok, e); }); });
     });
   }
   setInterval(check, 4000); setTimeout(check, 2500);

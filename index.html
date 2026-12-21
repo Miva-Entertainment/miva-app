@@ -23,6 +23,11 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
 #mva-bar button{appearance:none;border:0;border-radius:999px;min-height:44px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
 #mva-bar .on{background:#ff8900;color:#171717}
 #mva-bar .x{background:none;color:rgba(247,241,232,.66);padding:0 8px;font-size:20px}
+#mva-cc{position:fixed;right:16px;top:calc(12px + env(safe-area-inset-top));z-index:9998;appearance:none;border:1px solid rgba(255,137,0,.5);border-radius:999px;min-height:40px;padding:0 16px;background:rgba(23,23,23,.92);color:#ff8900;font:inherit;font-weight:700;font-size:13px;letter-spacing:.06em;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#mva-ccw{position:fixed;inset:0;z-index:10000;background:#171717;display:flex;flex-direction:column}
+#mva-ccw iframe{flex:1;width:100%;border:0;background:#fff}
+#mva-ccb{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#171717;color:#f7f1e8;font-size:13px;font-weight:700;letter-spacing:.06em}
+#mva-ccb button{appearance:none;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:rgba(247,241,232,.1);color:#f7f1e8;font:inherit;cursor:pointer}
 </style>
 </head>
 <body>
@@ -46,6 +51,7 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
     if (!window.__mvpUsed) { try { localStorage.setItem("mva-upd", "1"); } catch (e) {} location.reload(); }
     else note("Υπάρχει νέα έκδοση της Miva Portal.", "Ενημέρωση", function () { try { localStorage.setItem("mva-upd", "1"); } catch (e) {} location.reload(); });
   });
+  window.mvaNote = function (t) { note(t); };
   function note(text, btn, fn) {
     var go = function () { if (!document.body) return setTimeout(go, 300); var o = document.getElementById("mva-bar"); if (o) o.remove();
       var d = document.createElement("div"); d.id = "mva-bar"; d.setAttribute("role", "status"); var s = document.createElement("span"); s.textContent = text; d.appendChild(s);
@@ -95,6 +101,33 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
     });
   }
   setInterval(check, 4000); setTimeout(check, 2500);
+})();
+</script>
+
+<script>
+/* Control Center μέσα στη Miva Portal · μόνο για τον Ευθύμη (Ευθύμης 21/12). Η Πύλη δίνει τη σελίδα μόνο στον λογαριασμό του διαχειριστή. */
+(function () {
+  var API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
+  var html = null, asked = "";
+  function g(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function sig(s) { var h = 0; for (var i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
+  function open() {
+    if (!html) return; var w = document.createElement("div"); w.id = "mva-ccw";
+    var b = document.createElement("div"); b.id = "mva-ccb"; var t = document.createElement("span"); t.textContent = "CONTROL CENTER"; b.appendChild(t);
+    var x = document.createElement("button"); x.textContent = "\u2190 Πύλη"; x.onclick = function () { w.remove(); document.documentElement.style.overflow = ""; }; b.appendChild(x);
+    var f = document.createElement("iframe"); f.setAttribute("title", "Control Center"); f.srcdoc = html; w.appendChild(b); w.appendChild(f);
+    document.body.appendChild(w); document.documentElement.style.overflow = "hidden";
+    var s = sig(html), old = g("mva-cc-sig"); try { localStorage.setItem("mva-cc-sig", s); } catch (e) {}
+    if (old && old !== s && window.mvaNote) window.mvaNote("Το Control Center ενημερώθηκε στη νέα έκδοση.");
+  }
+  function check() {
+    var tok = g("miva-portal"); if (!tok || tok === asked || !document.getElementById("mvp")) return; asked = tok;
+    fetch(API + "?asset=cc&t=" + encodeURIComponent(tok), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
+      if (t.indexOf("<") < 0 || t.length < 1000) return; html = t;
+      if (!document.getElementById("mva-cc")) { var b = document.createElement("button"); b.id = "mva-cc"; b.textContent = "CONTROL CENTER"; b.onclick = open; document.body.appendChild(b); }
+    }).catch(function () { asked = ""; });
+  }
+  setInterval(check, 5000); setTimeout(check, 3000);
 })();
 </script>
 </body>

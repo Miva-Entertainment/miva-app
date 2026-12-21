@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="21">
+<meta name="mva-v" content="22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -107,8 +107,9 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
       return;
     }
     if (Notification.permission === "granted") { if (+(g("mva-sync") || 0) < Date.now() - 864e5) subscribe(tok).catch(function () {}); return; }
+    /* Ευθύμης 21/12 «10 φορές να πατήσω»: ένα πάτημα αρκεί· μόλις δοθεί η άδεια η μπάρα φεύγει και η εγγραφή της συσκευής ξαναδοκιμάζεται μόνη της στο παρασκήνιο */
     if (Notification.permission === "default" && !later) bar("Θέλετε ειδοποιήσεις από τη Miva σε αυτή τη συσκευή;", "Ενεργοποίηση", function () {
-      return Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("denied"); return subscribe(tok); });
+      return Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("denied"); subscribe(tok).catch(function () {}); });
     });
   }
   setInterval(check, 4000); setTimeout(check, 2500);

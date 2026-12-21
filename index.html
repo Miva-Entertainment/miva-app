@@ -113,8 +113,7 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
   function sig(s) { var h = 0; for (var i = 0; i < s.length; i += 97) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ":" + h; }
   function open() {
     if (!html) return; var w = document.createElement("div"); w.id = "mva-ccw";
-    var b = document.createElement("div"); b.id = "mva-ccb"; var t = document.createElement("span"); t.textContent = "CONTROL CENTER"; b.appendChild(t);
-    var x = document.createElement("button"); x.textContent = "\u2190 Πύλη"; x.onclick = function () { w.remove(); document.documentElement.style.overflow = ""; }; b.appendChild(x);
+    var b = document.createElement("div"); b.id = "mva-ccb"; var t = document.createElement("span"); t.textContent = "MIVA · CONTROL CENTER"; b.appendChild(t);
     var f = document.createElement("iframe"); f.setAttribute("title", "Control Center"); /* blob αντί για srcdoc: αλλιώς οι σύνδεσμοι «#…» του CC πήγαιναν στη σελίδα της Πύλης (Ευθύμης 21/12 «σε πετάει αλλού») */ f.src = URL.createObjectURL(new Blob([html], { type: "text/html" })); w.appendChild(b); w.appendChild(f);
     document.body.appendChild(w); document.documentElement.style.overflow = "hidden";
     var s = sig(html), old = g("mva-cc-sig"); try { localStorage.setItem("mva-cc-sig", s); } catch (e) {}
@@ -124,7 +123,7 @@ body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-righ
     var tok = g("miva-portal"); if (!tok || tok === asked || !document.getElementById("mvp")) return; asked = tok;
     fetch(API + "?asset=cc&t=" + encodeURIComponent(tok), { credentials: "omit" }).then(function (r) { return r.text(); }).then(function (t) {
       if (t.indexOf("<") < 0 || t.length < 1000) return; html = t;
-      if (!document.getElementById("mva-cc")) { var b = document.createElement("button"); b.id = "mva-cc"; b.textContent = "CONTROL CENTER"; b.onclick = open; document.body.appendChild(b); }
+      /* Ευθύμης 21/12 «ο Ευθύμης έχει το διαχειριστικό, τέλος»: για τον διαχειριστή η εφαρμογή ανοίγει κατευθείαν στο Control Center */ if (!document.getElementById("mva-ccw")) open();
     }).catch(function () { asked = ""; });
   }
   setInterval(check, 5000); setTimeout(check, 3000);

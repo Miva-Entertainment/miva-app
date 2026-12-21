@@ -1,5 +1,5 @@
 /* Miva Πύλη · service worker: ανοίγει χωρίς δίκτυο (το κέλυφος) και δείχνει ειδοποιήσεις. */
-const SHELL = "miva-shell-v24";
+const SHELL = "miva-shell-v25";
 const API = "https://script.google.com/macros/s/AKfycbxWLPIOxtFGJwYhP5K0yWSZ1j3oiMVUfIpSGk3JgkiLHCBHXvRaGenko_f7r_j7ko0vFA/exec";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/miva-192.png", "icons/miva-512.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
@@ -18,8 +18,8 @@ self.addEventListener("push", (e) => {
 function answer(go, a) {
   return caches.open("mva-auth").then((c) => c.match("tok")).then((r) => r ? r.text() : "").then((tok) => {
     if (!tok) throw new Error("no token");
-    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: go.fn, args: [tok, go.type, go.ev, { ans: a }] }) }).then((r) => r.json());
-  }).then((r) => { if (!r || r.ok === false) throw new Error("save"); return self.registration.showNotification("Καταγράφηκε", { body: a === "no" ? "Είπατε ότι δεν μπορείτε." : "Είπατε ότι έρχεστε.", icon: "icons/miva-192.png" }); });
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "pushAnswer", args: [tok, go, a] }) }).then((r) => r.json());
+  }).then((r) => { if (!r || r.ok === false) throw new Error("save"); return self.registration.showNotification("Καταγράφηκε", { body: r.say || "", icon: "icons/miva-192.png" }); });
 }
 self.addEventListener("notificationclick", (e) => {
   e.notification.close(); const D = e.notification.data || {};

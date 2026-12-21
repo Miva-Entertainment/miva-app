@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="24">
+<meta name="mva-v" content="25">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -110,8 +110,8 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
     var d = document.createElement("div"); d.id = "mva-bar"; d.setAttribute("role", "dialog"); var t = document.createElement("span"); t.textContent = x.title || "Η απάντησή σας"; d.appendChild(t);
     (x.actions || []).forEach(function (a, i) { var b = document.createElement("button"); b.className = i ? "x" : "on"; if (i) b.style.cssText = "font-size:14px;font-weight:700;color:#f7f1e8"; b.textContent = a.title;
       b.onclick = function () { [].forEach.call(d.querySelectorAll("button"), function (y) { y.disabled = true; });
-        fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: x.go.fn, args: [tok, x.go.type, x.go.ev, { ans: a.action }] }) }).then(function (r) { return r.json(); })
-          .then(function (r) { if (!r || r.ok === false) throw 0; t.textContent = "Καταγράφηκε: " + a.title; setTimeout(function () { d.remove(); }, 2500); })
+        fetch(API, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ fn: "pushAnswer", args: [tok, x.go, a.action] }) }).then(function (r) { return r.json(); })
+          .then(function (r) { if (!r || r.ok === false) throw 0; t.textContent = "Καταγράφηκε. " + (r.say || a.title); setTimeout(function () { d.remove(); }, 2500); })
           .catch(function () { t.textContent = "Δεν καταγράφηκε. Δοκιμάστε ξανά."; [].forEach.call(d.querySelectorAll("button"), function (y) { y.disabled = false; }); }); };
       d.appendChild(b); });
     document.body.appendChild(d);

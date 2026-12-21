@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="13">
+<meta name="mva-v" content="14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,6 +18,7 @@
 html,body{margin:0;background:#171717;color:#f7f1e8;font-family:"zona-pro-by08gp","Zona Pro",-apple-system,BlinkMacSystemFont,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 /* Ευθύμης 21/12 «κόβεται η Επισκόπηση πάνω πάνω»: η Πύλη ξεκινά πάντα κάτω από την ώρα/μπαταρία του iPhone, χωρίς να ξαναμπεί η εφαρμογή */
+#mvp .tb{top:env(safe-area-inset-top)!important}body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#171717;z-index:9998;pointer-events:none}
 body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 #mvp-boot{min-height:100dvh;display:grid;place-items:center;font-weight:700;letter-spacing:.14em;font-size:13px}
 #mvp-boot i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff8900;margin-right:10px}

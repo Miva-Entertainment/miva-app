@@ -6,7 +6,7 @@
 <title>Miva Portal</title>
 <meta name="description" content="Miva Entertainment · Πύλη">
 <meta name="theme-color" content="#171717">
-<meta name="mva-v" content="30">
+<meta name="mva-v" content="31">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -122,6 +122,7 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
       d.appendChild(b); });
     document.body.appendChild(d);
   }
+  window.mvaAsk = function (x) { goQ = x; check(); };
   function check() {
     var tok = g("miva-portal"); if (!tok || !document.getElementById("mvp")) return; keepTok(tok);
     if (goQ && goQ.go) { goBar(tok); return; }
@@ -188,6 +189,29 @@ body{padding:0!important}#mvp-root{padding-top:env(safe-area-inset-top)!importan
     try { caches.open("mva-cc").then(function (c) { return c.match("cc"); }).then(function (r) { return r ? r.text() : null; }).then(function (t) { if (t && !html) { html = t; open(); } else hideCover(); }).catch(hideCover); } catch (e) { hideCover(); }
   }
   setInterval(check, 5000); setTimeout(check, 300);
+})();
+</script>
+<script>
+/* Άνοιγμα από ειδοποίηση (Ευθύμης 22/12): το μήνυμα του service worker πάει στο σημείο του, στο Control Center (διαχειριστής) ή στην Πύλη (όλοι οι ρόλοι).
+   Μένει στο sessionStorage μέχρι να φορτώσει η σελίδα, το πολύ 2 λεπτά. */
+(function () {
+  var K = "mva-open-m", last = 0, iv = null;
+  function get() { try { return JSON.parse(sessionStorage.getItem(K) || "null"); } catch (e) { return null; } }
+  function set(m) { try { m ? sessionStorage.setItem(K, JSON.stringify(m)) : sessionStorage.removeItem(K); } catch (e) {} }
+  function cc() { var f = document.querySelector("#mva-ccw iframe"); try { return f && f.contentWindow; } catch (e) { return null; } }
+  function owner() { try { return localStorage.getItem("mva-owner"); } catch (e) { return null; } }
+  function step() {
+    var m = get(); if (!m || Date.now() - m.at > 120000) { set(null); clearInterval(iv); iv = null; return; }
+    if (document.getElementById("mva-cover")) return; /* φορτώνει ακόμα */
+    var ok = false;
+    try { if (owner() === "0") ok = !!(window.mvpGo && window.mvpGo(m.to, m.n)); else { var w = cc(); if (w && w.ccGo && w.ccGo(m.to, m.n)) { ok = true; var b = document.getElementById("mva-back"); if (b) b.click(); } } } catch (e) { ok = true; }
+    if (!ok) return; set(null); if (m.go && window.mvaAsk) window.mvaAsk(m.go);
+  }
+  function take(m) { if (!m || !m.at || m.at <= last || Date.now() - m.at > 120000) return; last = m.at; try { caches.open("mva-open").then(function (c) { c.delete("m"); }); } catch (e) {} set(m); step(); if (!iv) iv = setInterval(step, 300); }
+  function look() { if (document.hidden || !("caches" in window)) return; caches.open("mva-open").then(function (c) { return c.match("m"); }).then(function (r) { return r ? r.json() : null; }).then(take).catch(function () {}); }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { var d = e.data || {}; if (d.mva === "open") take(d); if (d.mva === "bell") { try { if (window.mvpBell && owner() === "0") window.mvpBell(); var w = cc(); if (w && w.ccBell) w.ccBell(); } catch (x) {} } });
+  if (get()) iv = setInterval(step, 300);
+  look(); document.addEventListener("visibilitychange", look); window.addEventListener("focus", look);
 })();
 </script>
 </body>
